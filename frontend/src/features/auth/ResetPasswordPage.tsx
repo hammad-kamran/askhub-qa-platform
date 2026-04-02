@@ -14,6 +14,7 @@ import { z } from 'zod';
 import { useMutation } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
 import { ShieldCheck } from 'lucide-react';
+import toast from 'react-hot-toast';
 import { resetPassword } from '../../api/auth.api';
 import { PATHS } from '../../routes/paths';
 
@@ -42,8 +43,12 @@ export function ResetPasswordPage() {
   const mutation = useMutation({
     mutationFn: (data: ResetFormData) => resetPassword(data.token, data.newPassword),
     onSuccess: () => {
+      toast.success('Password reset successfully!');
       setSuccess(true);
       setTimeout(() => navigate(PATHS.LOGIN), 3000);
+    },
+    onError: () => {
+      toast.error('Invalid or expired token.');
     },
   });
 
@@ -129,22 +134,6 @@ export function ResetPasswordPage() {
                   </span>
                 )}
               </div>
-
-              {mutation.isError && (
-                <div
-                  role="alert"
-                  style={{
-                    background: 'var(--color-danger-light)',
-                    color: 'var(--color-danger)',
-                    padding: '0.75rem',
-                    borderRadius: 'var(--radius)',
-                    fontSize: '0.875rem',
-                    marginBottom: '1rem',
-                  }}
-                >
-                  Invalid or expired reset token. Please request a new one.
-                </div>
-              )}
 
               <button
                 type="submit"

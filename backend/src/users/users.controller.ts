@@ -36,6 +36,13 @@ export class UsersController {
     return { data: user };
   }
 
+  @Get(':id/activity')
+  @ApiOperation({ summary: 'Get user profile with activity (questions and answers)' })
+  async getUserActivity(@TenantContext() ctx: TenantUser, @Param('id') id: string) {
+    const activity = await this.usersService.getUserActivity(ctx.tenantId, id);
+    return { data: activity };
+  }
+
   @Patch('me')
   @ApiOperation({ summary: 'Update current user profile' })
   async updateMe(@TenantContext() ctx: TenantUser, @Body() dto: UpdateUserDto) {

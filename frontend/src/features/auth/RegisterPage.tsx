@@ -13,6 +13,7 @@ import { z } from 'zod';
 import { useMutation } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
 import { UserPlus } from 'lucide-react';
+import toast from 'react-hot-toast';
 import { register as registerApi } from '../../api/auth.api';
 import { useAuthStore } from '../../stores/auth.store';
 import { PATHS } from '../../routes/paths';
@@ -47,8 +48,12 @@ export function RegisterPage() {
     mutationFn: (data: RegisterFormData) =>
       registerApi(data.email, data.password, data.displayName),
     onSuccess: (result) => {
+      toast.success('Account created!');
       setAuth(result.user, result.tokens.accessToken, result.tokens.refreshToken);
       navigate(PATHS.HOME);
+    },
+    onError: () => {
+      toast.error('Registration failed. Email may already be registered.');
     },
   });
 
@@ -130,22 +135,6 @@ export function RegisterPage() {
                 </span>
               )}
             </div>
-
-            {mutation.isError && (
-              <div
-                role="alert"
-                style={{
-                  background: 'var(--color-danger-light)',
-                  color: 'var(--color-danger)',
-                  padding: '0.75rem',
-                  borderRadius: 'var(--radius)',
-                  fontSize: '0.875rem',
-                  marginBottom: '1rem',
-                }}
-              >
-                Registration failed. The email may already be registered.
-              </div>
-            )}
 
             <button
               type="submit"

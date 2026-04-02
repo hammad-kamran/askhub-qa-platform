@@ -14,6 +14,7 @@ import { z } from 'zod';
 import { useMutation } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { KeyRound, Copy, Check } from 'lucide-react';
+import toast from 'react-hot-toast';
 import { forgotPassword } from '../../api/auth.api';
 import { PATHS } from '../../routes/paths';
 
@@ -38,7 +39,11 @@ export function ForgotPasswordPage() {
   const mutation = useMutation({
     mutationFn: (data: ForgotFormData) => forgotPassword(data.email),
     onSuccess: (result) => {
+      toast.success('Reset token generated!');
       setResetToken(result.resetToken);
+    },
+    onError: () => {
+      toast.error('Something went wrong.');
     },
   });
 
@@ -89,22 +94,6 @@ export function ForgotPasswordPage() {
                   </span>
                 )}
               </div>
-
-              {mutation.isError && (
-                <div
-                  role="alert"
-                  style={{
-                    background: 'var(--color-danger-light)',
-                    color: 'var(--color-danger)',
-                    padding: '0.75rem',
-                    borderRadius: 'var(--radius)',
-                    fontSize: '0.875rem',
-                    marginBottom: '1rem',
-                  }}
-                >
-                  Something went wrong. Please try again.
-                </div>
-              )}
 
               <button
                 type="submit"

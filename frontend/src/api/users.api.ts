@@ -19,3 +19,31 @@ export async function getMe(): Promise<User> {
   const res = await apiClient.get<ApiEnvelope<User>>('/api/v1/users/me');
   return res.data.data;
 }
+
+export interface UserActivity {
+  user: User;
+  stats: {
+    questionCount: number;
+    answerCount: number;
+  };
+  questions: {
+    id: string;
+    title: string;
+    voteCount: number;
+    answerCount: number;
+    createdAt: string;
+  }[];
+  answers: {
+    id: string;
+    questionId: string;
+    questionTitle: string;
+    voteCount: number;
+    isAccepted: boolean;
+    createdAt: string;
+  }[];
+}
+
+export async function getUserActivity(userId: string): Promise<UserActivity> {
+  const res = await apiClient.get<ApiEnvelope<UserActivity>>(`/api/v1/users/${userId}/activity`);
+  return res.data.data;
+}

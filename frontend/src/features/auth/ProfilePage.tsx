@@ -7,17 +7,18 @@
  * +1 (949) 200-8668 | legal@mindhyve.ai
  */
 
-import { useParams } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Award, Calendar, User } from 'lucide-react';
-import { getProfile } from '../../api/users.api';
+import { Award, Calendar, User, MessageSquare, HelpCircle, Check, ChevronUp } from 'lucide-react';
+import { getUserActivity } from '../../api/users.api';
+import { questionDetailPath } from '../../routes/paths';
 
 export function ProfilePage() {
   const { id } = useParams<{ id: string }>();
 
-  const { data: profile, isLoading, isError } = useQuery({
-    queryKey: ['user', id],
-    queryFn: () => getProfile(id!),
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ['user-activity', id],
+    queryFn: () => getUserActivity(id!),
     enabled: !!id,
   });
 
@@ -30,7 +31,7 @@ export function ProfilePage() {
     );
   }
 
-  if (isError || !profile) {
+  if (isError || !data) {
     return (
       <div
         role="alert"
@@ -47,16 +48,19 @@ export function ProfilePage() {
     );
   }
 
+  const { user: profile, stats, questions, answers } = data;
+
   return (
-    <div style={{ maxWidth: '700px' }}>
-      <div className="card">
+    <div style={{ maxWidth: '800px' }}>
+      {/* Profile Header */}
+      <div className="card" style={{ marginBottom: '1.5rem' }}>
         <div className="card-body" style={{ padding: '2rem' }}>
           <div
             style={{
               display: 'flex',
               alignItems: 'center',
               gap: '1.5rem',
-              marginBottom: '2rem',
+              marginBottom: '1.5rem',
             }}
           >
             <div
@@ -86,58 +90,204 @@ export function ProfilePage() {
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-              gap: '1rem',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
+              gap: '0.75rem',
             }}
           >
-            <div
-              style={{
-                padding: '1.25rem',
-                background: 'var(--color-gray-50)',
-                borderRadius: 'var(--radius)',
-                textAlign: 'center',
-              }}
-            >
-              <Award
-                size={28}
-                color="var(--color-warning)"
-                style={{ marginBottom: '0.5rem' }}
-              />
-              <div style={{ fontSize: '1.5rem', fontWeight: 700 }}>
-                {profile.reputation}
-              </div>
-              <div style={{ fontSize: '0.8125rem', color: 'var(--color-gray-500)' }}>
-                Reputation
-              </div>
-            </div>
-            <div
-              style={{
-                padding: '1.25rem',
-                background: 'var(--color-gray-50)',
-                borderRadius: 'var(--radius)',
-                textAlign: 'center',
-              }}
-            >
-              <Calendar
-                size={28}
-                color="var(--color-primary)"
-                style={{ marginBottom: '0.5rem' }}
-              />
-              <div style={{ fontSize: '1rem', fontWeight: 600 }}>
-                {profile.createdAt
+            <StatCard
+              icon={<Award size={24} color="var(--color-warning)" />}
+              value={String(profile.reputation)}
+              label="Reputation"
+            />
+            <StatCard
+              icon={<HelpCircle size={24} color="var(--color-primary)" />}
+              value={String(stats.questionCount)}
+              label="Questions"
+            />
+            <StatCard
+              icon={<MessageSquare size={24} color="var(--color-success)" />}
+              value={String(stats.answerCount)}
+              label="Answers"
+            />
+            <StatCard
+              icon={<Calendar size={24} color="var(--color-gray-500)" />}
+              value={
+                profile.createdAt
                   ? new Date(profile.createdAt).toLocaleDateString('en-US', {
+                      month: 'short',
                       year: 'numeric',
-                      month: 'long',
                     })
-                  : 'N/A'}
-              </div>
-              <div style={{ fontSize: '0.8125rem', color: 'var(--color-gray-500)' }}>
-                Member Since
-              </div>
-            </div>
+                  : 'N/A'
+              }
+              label="Member since"
+            />
           </div>
         </div>
       </div>
+
+      {/* Questions */}
+      <section style={{ marginBottom: '1.5rem' }}>
+        <h2 style={{ fontSize: '1.125rem', fontWeight: 600, marginBottom: '0.75rem' }}>
+          Questions Asked
+        </h2>
+        {questions.length === 0 ? (
+          <div
+            className="card"
+            style={{ textAlign: 'center', padding: '1.5rem', color: 'var(--color-gray-500)', fontSize: '0.875rem' }}
+          >
+            No questions asked yet.
+          </div>
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+            {questions.map((q) => (
+              <Link
+                key={q.id}
+                to={questionDetailPath(q.id)}
+                className="card"
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '1rem',
+                  padding: '0.875rem 1rem',
+                  textDecoration: 'none',
+                  color: 'inherit',
+                  transition: 'box-shadow 0.15s ease',
+                }}
+                onMouseEnter={(e) => (e.currentTarget.style.boxShadow = 'var(--shadow-md)')}
+                onMouseLeave={(e) => (e.currentTarget.style.boxShadow = 'var(--shadow-sm)')}
+              >
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '0.25rem',
+                    minWidth: '45px',
+                    color: q.voteCount > 0 ? 'var(--color-success)' : 'var(--color-gray-500)',
+                    fontSize: '0.8125rem',
+                    fontWeight: 500,
+                  }}
+                >
+                  <ChevronUp size={14} /> {q.voteCount}
+                </div>
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '0.25rem',
+                    minWidth: '45px',
+                    color: q.answerCount > 0 ? 'var(--color-success)' : 'var(--color-gray-400)',
+                    fontSize: '0.8125rem',
+                  }}
+                >
+                  <MessageSquare size={14} /> {q.answerCount}
+                </div>
+                <span
+                  style={{
+                    flex: 1,
+                    fontSize: '0.9375rem',
+                    color: 'var(--color-primary)',
+                    fontWeight: 500,
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {q.title}
+                </span>
+                <span style={{ fontSize: '0.75rem', color: 'var(--color-gray-400)', flexShrink: 0 }}>
+                  {new Date(q.createdAt).toLocaleDateString()}
+                </span>
+              </Link>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* Answers */}
+      <section>
+        <h2 style={{ fontSize: '1.125rem', fontWeight: 600, marginBottom: '0.75rem' }}>
+          Answers Posted
+        </h2>
+        {answers.length === 0 ? (
+          <div
+            className="card"
+            style={{ textAlign: 'center', padding: '1.5rem', color: 'var(--color-gray-500)', fontSize: '0.875rem' }}
+          >
+            No answers posted yet.
+          </div>
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+            {answers.map((a) => (
+              <Link
+                key={a.id}
+                to={questionDetailPath(a.questionId)}
+                className="card"
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '1rem',
+                  padding: '0.875rem 1rem',
+                  textDecoration: 'none',
+                  color: 'inherit',
+                  transition: 'box-shadow 0.15s ease',
+                }}
+                onMouseEnter={(e) => (e.currentTarget.style.boxShadow = 'var(--shadow-md)')}
+                onMouseLeave={(e) => (e.currentTarget.style.boxShadow = 'var(--shadow-sm)')}
+              >
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '0.25rem',
+                    minWidth: '45px',
+                    color: a.voteCount > 0 ? 'var(--color-success)' : 'var(--color-gray-500)',
+                    fontSize: '0.8125rem',
+                    fontWeight: 500,
+                  }}
+                >
+                  <ChevronUp size={14} /> {a.voteCount}
+                </div>
+                {a.isAccepted && (
+                  <Check size={16} color="var(--color-success)" strokeWidth={3} style={{ flexShrink: 0 }} />
+                )}
+                <span
+                  style={{
+                    flex: 1,
+                    fontSize: '0.9375rem',
+                    color: 'var(--color-primary)',
+                    fontWeight: 500,
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {a.questionTitle}
+                </span>
+                <span style={{ fontSize: '0.75rem', color: 'var(--color-gray-400)', flexShrink: 0 }}>
+                  {new Date(a.createdAt).toLocaleDateString()}
+                </span>
+              </Link>
+            ))}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
+
+function StatCard({ icon, value, label }: { icon: React.ReactNode; value: string; label: string }) {
+  return (
+    <div
+      style={{
+        padding: '1rem',
+        background: 'var(--color-gray-50)',
+        borderRadius: 'var(--radius)',
+        textAlign: 'center',
+      }}
+    >
+      <div style={{ marginBottom: '0.375rem', display: 'flex', justifyContent: 'center' }}>{icon}</div>
+      <div style={{ fontSize: '1.25rem', fontWeight: 700 }}>{value}</div>
+      <div style={{ fontSize: '0.75rem', color: 'var(--color-gray-500)' }}>{label}</div>
     </div>
   );
 }

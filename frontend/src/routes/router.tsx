@@ -10,6 +10,7 @@
 import { createBrowserRouter } from 'react-router-dom';
 import { Layout } from '../components/Layout';
 import { ProtectedRoute } from '../components/ProtectedRoute';
+import { NotFoundPage } from '../components/NotFoundPage';
 import { LoginPage } from '../features/auth/LoginPage';
 import { RegisterPage } from '../features/auth/RegisterPage';
 import { ForgotPasswordPage } from '../features/auth/ForgotPasswordPage';
@@ -23,9 +24,6 @@ import { PATHS } from './paths';
 export const router = createBrowserRouter([
   {
     element: <Layout />,
-    errorElement: (
-      <Layout />
-    ),
     children: [
       {
         path: PATHS.HOME,
@@ -74,6 +72,10 @@ export const router = createBrowserRouter([
             <ProfilePage />
           </ProtectedRoute>
         ),
+      },
+      {
+        path: '*',
+        element: <NotFoundPage />,
       },
     ],
   },

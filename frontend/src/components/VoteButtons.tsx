@@ -9,6 +9,7 @@
 
 import { ChevronUp, ChevronDown } from 'lucide-react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import toast from 'react-hot-toast';
 import { vote as voteApi } from '../api/votes.api';
 
 interface VoteButtonsProps {
@@ -24,12 +25,16 @@ export function VoteButtons({ targetType, targetId, voteCount, questionId }: Vot
   const voteMutation = useMutation({
     mutationFn: (value: 1 | -1) => voteApi(targetType, targetId, value),
     onSuccess: () => {
+      toast.success('Vote recorded!');
       if (targetType === 'question') {
         void queryClient.invalidateQueries({ queryKey: ['questions'] });
         void queryClient.invalidateQueries({ queryKey: ['question', targetId] });
       } else {
         void queryClient.invalidateQueries({ queryKey: ['answers', questionId] });
       }
+    },
+    onError: () => {
+      toast.error('Failed to vote.');
     },
   });
 

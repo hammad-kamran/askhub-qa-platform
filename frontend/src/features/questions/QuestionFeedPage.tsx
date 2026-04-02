@@ -10,7 +10,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { Search, MessageSquare, Eye, ChevronUp } from 'lucide-react';
+import { Search, MessageSquare, Eye, ChevronUp, HelpCircle, SearchX } from 'lucide-react';
 import { getQuestions, type QuestionFilters } from '../../api/questions.api';
 import { questionDetailPath } from '../../routes/paths';
 import type { Question } from '../../types';
@@ -148,10 +148,31 @@ export function QuestionFeedPage() {
       )}
 
       {!isLoading && questions.length === 0 && (
-        <div className="card" style={{ textAlign: 'center', padding: '3rem 1rem' }}>
-          <p style={{ fontSize: '1.125rem', color: 'var(--color-gray-500)' }}>
-            {search ? 'No questions match your search.' : 'No questions yet. Be the first to ask!'}
-          </p>
+        <div
+          className="card"
+          style={{
+            textAlign: 'center',
+            padding: '3rem 1rem',
+            color: 'var(--color-gray-500)',
+          }}
+        >
+          {search ? (
+            <>
+              <SearchX size={40} color="var(--color-gray-300)" style={{ margin: '0 auto 0.75rem' }} />
+              <p style={{ fontSize: '1.0625rem', fontWeight: 500 }}>No results found</p>
+              <p style={{ fontSize: '0.875rem', marginTop: '0.25rem' }}>
+                Try a different search term or clear the filter.
+              </p>
+            </>
+          ) : (
+            <>
+              <HelpCircle size={40} color="var(--color-gray-300)" style={{ margin: '0 auto 0.75rem' }} />
+              <p style={{ fontSize: '1.0625rem', fontWeight: 500 }}>No questions yet</p>
+              <p style={{ fontSize: '0.875rem', marginTop: '0.25rem' }}>
+                Be the first to ask a question!
+              </p>
+            </>
+          )}
         </div>
       )}
 

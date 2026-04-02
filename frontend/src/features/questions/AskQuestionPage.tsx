@@ -12,6 +12,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useMutation } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
+import toast from 'react-hot-toast';
 import { createQuestion } from '../../api/questions.api';
 import { questionDetailPath } from '../../routes/paths';
 
@@ -46,7 +47,11 @@ export function AskQuestionPage() {
   const mutation = useMutation({
     mutationFn: (data: QuestionFormData) => createQuestion(data.title, data.body),
     onSuccess: (question) => {
+      toast.success('Question posted!');
       navigate(questionDetailPath(question.id));
+    },
+    onError: () => {
+      toast.error('Failed to post question.');
     },
   });
 
@@ -122,22 +127,6 @@ export function AskQuestionPage() {
             </div>
           </div>
         </div>
-
-        {mutation.isError && (
-          <div
-            role="alert"
-            style={{
-              background: 'var(--color-danger-light)',
-              color: 'var(--color-danger)',
-              padding: '0.75rem',
-              borderRadius: 'var(--radius)',
-              fontSize: '0.875rem',
-              marginBottom: '1rem',
-            }}
-          >
-            Failed to post your question. Please try again.
-          </div>
-        )}
 
         <button
           type="submit"

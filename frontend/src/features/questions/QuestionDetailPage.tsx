@@ -14,6 +14,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Check, MessageSquare, Eye, Clock, Pencil, Trash2, X } from 'lucide-react';
+import toast from 'react-hot-toast';
 import { getQuestion, updateQuestion, deleteQuestion } from '../../api/questions.api';
 import { getAnswers, createAnswer, acceptAnswer, updateAnswer, deleteAnswer } from '../../api/answers.api';
 import { VoteButtons } from '../../components/VoteButtons';
@@ -67,15 +68,20 @@ export function QuestionDetailPage() {
   const answerMutation = useMutation({
     mutationFn: (data: AnswerFormData) => createAnswer(id!, data.body),
     onSuccess: () => {
+      toast.success('Answer posted!');
       reset();
       void queryClient.invalidateQueries({ queryKey: ['answers', id] });
       void queryClient.invalidateQueries({ queryKey: ['question', id] });
+    },
+    onError: () => {
+      toast.error('Failed to post answer.');
     },
   });
 
   const acceptMutation = useMutation({
     mutationFn: (answerId: string) => acceptAnswer(answerId),
     onSuccess: () => {
+      toast.success('Answer accepted!');
       void queryClient.invalidateQueries({ queryKey: ['answers', id] });
     },
   });
@@ -83,6 +89,7 @@ export function QuestionDetailPage() {
   const updateQuestionMutation = useMutation({
     mutationFn: () => updateQuestion(id!, { title: editTitle, body: editBody }),
     onSuccess: () => {
+      toast.success('Question updated!');
       setEditingQuestion(false);
       void queryClient.invalidateQueries({ queryKey: ['question', id] });
       void queryClient.invalidateQueries({ queryKey: ['questions'] });
@@ -92,6 +99,7 @@ export function QuestionDetailPage() {
   const deleteQuestionMutation = useMutation({
     mutationFn: () => deleteQuestion(id!),
     onSuccess: () => {
+      toast.success('Question deleted.');
       void queryClient.invalidateQueries({ queryKey: ['questions'] });
       navigate(PATHS.HOME);
     },
@@ -100,6 +108,7 @@ export function QuestionDetailPage() {
   const updateAnswerMutation = useMutation({
     mutationFn: (answerId: string) => updateAnswer(answerId, editAnswerBody),
     onSuccess: () => {
+      toast.success('Answer updated!');
       setEditingAnswerId(null);
       void queryClient.invalidateQueries({ queryKey: ['answers', id] });
     },
@@ -108,6 +117,7 @@ export function QuestionDetailPage() {
   const deleteAnswerMutation = useMutation({
     mutationFn: (answerId: string) => deleteAnswer(answerId),
     onSuccess: () => {
+      toast.success('Answer deleted.');
       void queryClient.invalidateQueries({ queryKey: ['answers', id] });
       void queryClient.invalidateQueries({ queryKey: ['question', id] });
     },
@@ -317,6 +327,23 @@ export function QuestionDetailPage() {
           </div>
         )}
 
+        {!answersQuery.isLoading && answers.length === 0 && (
+          <div
+            className="card"
+            style={{
+              textAlign: 'center',
+              padding: '2.5rem 1rem',
+              color: 'var(--color-gray-500)',
+            }}
+          >
+            <MessageSquare size={36} color="var(--color-gray-300)" style={{ margin: '0 auto 0.75rem' }} />
+            <p style={{ fontSize: '1rem', fontWeight: 500 }}>No answers yet</p>
+            <p style={{ fontSize: '0.875rem', marginTop: '0.25rem' }}>
+              Be the first to answer this question!
+            </p>
+          </div>
+        )}
+
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
           {answers.map((answer: Answer) => {
             const isAnswerAuthor = currentUser?.id === answer.authorId;
@@ -472,22 +499,6 @@ export function QuestionDetailPage() {
               </span>
             )}
           </div>
-
-          {answerMutation.isError && (
-            <div
-              role="alert"
-              style={{
-                background: 'var(--color-danger-light)',
-                color: 'var(--color-danger)',
-                padding: '0.75rem',
-                borderRadius: 'var(--radius)',
-                fontSize: '0.875rem',
-                marginBottom: '1rem',
-              }}
-            >
-              Failed to post your answer. Please try again.
-            </div>
-          )}
 
           <button
             type="submit"

@@ -51,4 +51,24 @@ export class UsersService {
 
     return this.getProfile(tenantId, userId);
   }
+
+  async getUserActivity(tenantId: string, userId: string) {
+    const user = await this.usersRepository.findById(tenantId, userId);
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    const [userQuestions, userAnswers, stats] = await Promise.all([
+      this.usersRepository.getUserQuestions(tenantId, userId),
+      this.usersRepository.getUserAnswers(tenantId, userId),
+      this.usersRepository.getUserStats(tenantId, userId),
+    ]);
+
+    return {
+      user,
+      stats,
+      questions: userQuestions,
+      answers: userAnswers,
+    };
+  }
 }

@@ -13,6 +13,7 @@ import { z } from 'zod';
 import { useMutation } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
 import { LogIn } from 'lucide-react';
+import toast from 'react-hot-toast';
 import { login } from '../../api/auth.api';
 import { useAuthStore } from '../../stores/auth.store';
 import { PATHS } from '../../routes/paths';
@@ -39,8 +40,12 @@ export function LoginPage() {
   const mutation = useMutation({
     mutationFn: (data: LoginFormData) => login(data.email, data.password),
     onSuccess: (result) => {
+      toast.success('Welcome back!');
       setAuth(result.user, result.tokens.accessToken, result.tokens.refreshToken);
       navigate(PATHS.HOME);
+    },
+    onError: () => {
+      toast.error('Invalid email or password.');
     },
   });
 
@@ -110,22 +115,6 @@ export function LoginPage() {
                 </Link>
               </div>
             </div>
-
-            {mutation.isError && (
-              <div
-                role="alert"
-                style={{
-                  background: 'var(--color-danger-light)',
-                  color: 'var(--color-danger)',
-                  padding: '0.75rem',
-                  borderRadius: 'var(--radius)',
-                  fontSize: '0.875rem',
-                  marginBottom: '1rem',
-                }}
-              >
-                Invalid email or password. Please try again.
-              </div>
-            )}
 
             <button
               type="submit"
