@@ -10,12 +10,43 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { Search, MessageSquare, Eye, ChevronUp, HelpCircle, SearchX } from 'lucide-react';
+import {
+  Search,
+  MessageSquare,
+  Eye,
+  ChevronUp,
+  HelpCircle,
+  SearchX,
+  Sparkles,
+  PenLine,
+} from 'lucide-react';
 import { getQuestions, type QuestionFilters } from '../../api/questions.api';
-import { questionDetailPath } from '../../routes/paths';
+import { questionDetailPath, PATHS } from '../../routes/paths';
 import type { Question } from '../../types';
 
 type SortOption = 'newest' | 'votes' | 'unanswered';
+
+const AVATAR_COLORS = [
+  '#4f46e5', '#7c3aed', '#2563eb', '#0891b2',
+  '#059669', '#d97706', '#dc2626', '#be185d',
+];
+
+function getAvatarColor(name: string): string {
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) {
+    hash = name.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length]!;
+}
+
+function getInitials(name: string): string {
+  return name
+    .split(' ')
+    .map((w) => w[0])
+    .join('')
+    .toUpperCase()
+    .slice(0, 2);
+}
 
 export function QuestionFeedPage() {
   const [search, setSearch] = useState('');
@@ -45,25 +76,68 @@ export function QuestionFeedPage() {
 
   const sortButtons: { label: string; value: SortOption }[] = [
     { label: 'Newest', value: 'newest' },
-    { label: 'Most Voted', value: 'votes' },
+    { label: 'Top Voted', value: 'votes' },
     { label: 'Unanswered', value: 'unanswered' },
   ];
 
   return (
     <div>
+      {/* Hero Banner */}
       <div
         style={{
+          background: 'var(--gradient-hero)',
+          borderRadius: 'var(--radius-lg)',
+          padding: '2rem 2.5rem',
+          marginBottom: '2rem',
+          color: 'white',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
-          marginBottom: '1.5rem',
           flexWrap: 'wrap',
-          gap: '1rem',
+          gap: '1.5rem',
+          position: 'relative',
+          overflow: 'hidden',
         }}
       >
-        <h1 style={{ fontSize: '1.75rem', fontWeight: 700 }}>All Questions</h1>
+        <div style={{ position: 'absolute', right: '-20px', top: '-20px', opacity: 0.08 }}>
+          <Sparkles size={200} />
+        </div>
+        <div style={{ position: 'relative', zIndex: 1 }}>
+          <h1
+            style={{
+              fontSize: '1.75rem',
+              fontWeight: 800,
+              letterSpacing: '-0.03em',
+              marginBottom: '0.375rem',
+            }}
+          >
+            Got a question?
+          </h1>
+          <p style={{ opacity: 0.85, fontSize: '0.9375rem', maxWidth: '400px' }}>
+            Get answers from the community. Share your knowledge and help others.
+          </p>
+        </div>
+        <Link
+          to={PATHS.ASK_QUESTION}
+          className="btn"
+          style={{
+            background: 'white',
+            color: 'var(--color-primary)',
+            fontWeight: 700,
+            borderRadius: '9999px',
+            padding: '0.75rem 1.5rem',
+            boxShadow: '0 4px 14px rgba(0,0,0,0.15)',
+            textDecoration: 'none',
+            position: 'relative',
+            zIndex: 1,
+          }}
+        >
+          <PenLine size={18} />
+          Ask a Question
+        </Link>
       </div>
 
+      {/* Search + Sort */}
       <div
         style={{
           display: 'flex',
@@ -86,7 +160,7 @@ export function QuestionFeedPage() {
               size={16}
               style={{
                 position: 'absolute',
-                left: '0.75rem',
+                left: '0.875rem',
                 top: '50%',
                 transform: 'translateY(-50%)',
                 color: 'var(--color-gray-400)',
@@ -99,23 +173,19 @@ export function QuestionFeedPage() {
               placeholder="Search questions..."
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              style={{ paddingLeft: '2.25rem', width: '100%' }}
+              style={{ paddingLeft: '2.5rem', width: '100%', borderRadius: '9999px' }}
             />
           </div>
-          <button type="submit" className="btn btn-secondary">
+          <button type="submit" className="btn btn-secondary" style={{ borderRadius: '9999px' }}>
             Search
           </button>
         </form>
 
-        <div
-          style={{ display: 'flex', gap: '0.25rem' }}
-          role="group"
-          aria-label="Sort questions"
-        >
+        <div className="sort-tabs" role="group" aria-label="Sort questions">
           {sortButtons.map((btn) => (
             <button
               key={btn.value}
-              className={`btn ${sort === btn.value ? 'btn-primary' : 'btn-ghost'}`}
+              className="sort-tab"
               onClick={() => setSort(btn.value)}
               aria-pressed={sort === btn.value}
             >
@@ -125,10 +195,22 @@ export function QuestionFeedPage() {
         </div>
       </div>
 
+      {/* Loading Skeletons */}
       {isLoading && (
-        <div className="text-center" style={{ padding: '3rem 0' }}>
-          <span className="spinner" />
-          <p className="text-muted mt-2">Loading questions...</p>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="skeleton-card">
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', alignItems: 'center', minWidth: '60px' }}>
+                <div className="skeleton" style={{ width: '48px', height: '20px', borderRadius: '9999px' }} />
+                <div className="skeleton" style={{ width: '48px', height: '20px', borderRadius: '9999px' }} />
+              </div>
+              <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                <div className="skeleton skeleton-line-lg" style={{ width: '70%' }} />
+                <div className="skeleton skeleton-line" style={{ width: '100%' }} />
+                <div className="skeleton skeleton-line" style={{ width: '40%' }} />
+              </div>
+            </div>
+          ))}
         </div>
       )}
 
@@ -158,16 +240,16 @@ export function QuestionFeedPage() {
         >
           {search ? (
             <>
-              <SearchX size={40} color="var(--color-gray-300)" style={{ margin: '0 auto 0.75rem' }} />
-              <p style={{ fontSize: '1.0625rem', fontWeight: 500 }}>No results found</p>
+              <SearchX size={44} color="var(--color-gray-300)" style={{ margin: '0 auto 0.75rem' }} />
+              <p style={{ fontSize: '1.0625rem', fontWeight: 600 }}>No results found</p>
               <p style={{ fontSize: '0.875rem', marginTop: '0.25rem' }}>
                 Try a different search term or clear the filter.
               </p>
             </>
           ) : (
             <>
-              <HelpCircle size={40} color="var(--color-gray-300)" style={{ margin: '0 auto 0.75rem' }} />
-              <p style={{ fontSize: '1.0625rem', fontWeight: 500 }}>No questions yet</p>
+              <HelpCircle size={44} color="var(--color-gray-300)" style={{ margin: '0 auto 0.75rem' }} />
+              <p style={{ fontSize: '1.0625rem', fontWeight: 600 }}>No questions yet</p>
               <p style={{ fontSize: '0.875rem', marginTop: '0.25rem' }}>
                 Be the first to ask a question!
               </p>
@@ -176,6 +258,7 @@ export function QuestionFeedPage() {
         </div>
       )}
 
+      {/* Question Cards */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
         {questions.map((q: Question) => (
           <QuestionCard key={q.id} question={q} />
@@ -188,6 +271,7 @@ export function QuestionFeedPage() {
             className="btn btn-secondary"
             onClick={() => fetchNextPage()}
             disabled={isFetchingNextPage}
+            style={{ borderRadius: '9999px' }}
           >
             {isFetchingNextPage ? (
               <span className="spinner" style={{ width: '1rem', height: '1rem' }} />
@@ -203,6 +287,9 @@ export function QuestionFeedPage() {
 
 function QuestionCard({ question }: { question: Question }) {
   const timeAgo = getTimeAgo(question.createdAt);
+  const hasAnswers = question.answerCount > 0;
+  const hasVotes = question.voteCount > 0;
+  const avatarColor = getAvatarColor(question.authorName);
 
   return (
     <Link
@@ -214,77 +301,59 @@ function QuestionCard({ question }: { question: Question }) {
         style={{
           display: 'flex',
           gap: '1rem',
-          padding: '1.25rem',
-          transition: 'box-shadow 0.15s ease',
+          padding: '1.25rem 1.5rem',
+          borderLeft: `3px solid ${hasAnswers ? 'var(--color-success)' : 'var(--color-gray-200)'}`,
+          cursor: 'pointer',
         }}
-        onMouseEnter={(e) =>
-          (e.currentTarget.style.boxShadow = 'var(--shadow-md)')
-        }
-        onMouseLeave={(e) =>
-          (e.currentTarget.style.boxShadow = 'var(--shadow-sm)')
-        }
+        onMouseEnter={(e) => {
+          e.currentTarget.style.boxShadow = 'var(--shadow-md)';
+          e.currentTarget.style.transform = 'translateY(-1px)';
+        }}
+        onMouseLeave={(e) => {
+          e.currentTarget.style.boxShadow = 'var(--shadow-sm)';
+          e.currentTarget.style.transform = 'translateY(0)';
+        }}
       >
+        {/* Stat Pills */}
         <div
           style={{
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
-            gap: '0.5rem',
-            minWidth: '70px',
-            textAlign: 'center',
+            gap: '0.375rem',
+            minWidth: '62px',
+            paddingTop: '0.125rem',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-            <ChevronUp size={14} color="var(--color-gray-500)" />
-            <span style={{ fontWeight: 600, fontSize: '0.9375rem' }}>
-              {question.voteCount}
-            </span>
-          </div>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.25rem',
-              color:
-                question.answerCount > 0
-                  ? 'var(--color-success)'
-                  : 'var(--color-gray-500)',
-            }}
-          >
-            <MessageSquare size={14} />
-            <span style={{ fontWeight: 500, fontSize: '0.8125rem' }}>
-              {question.answerCount}
-            </span>
-          </div>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.25rem',
-              color: 'var(--color-gray-400)',
-            }}
-          >
-            <Eye size={14} />
-            <span style={{ fontSize: '0.75rem' }}>{question.viewCount}</span>
-          </div>
+          <span className={`stat-pill stat-pill-votes ${hasVotes ? 'positive' : ''}`}>
+            <ChevronUp size={12} /> {question.voteCount}
+          </span>
+          <span className={`stat-pill stat-pill-answers ${hasAnswers ? 'has-answers' : ''}`}>
+            <MessageSquare size={11} /> {question.answerCount}
+          </span>
+          <span className="stat-pill stat-pill-views">
+            <Eye size={11} /> {question.viewCount}
+          </span>
         </div>
 
+        {/* Content */}
         <div style={{ flex: 1, minWidth: 0 }}>
           <h2
             style={{
               fontSize: '1.0625rem',
               fontWeight: 600,
-              color: 'var(--color-primary)',
-              marginBottom: '0.375rem',
+              color: 'var(--color-gray-900)',
+              marginBottom: '0.25rem',
               lineHeight: 1.4,
+              letterSpacing: '-0.01em',
             }}
           >
             {question.title}
           </h2>
           <p
             style={{
-              fontSize: '0.875rem',
-              color: 'var(--color-gray-600)',
+              fontSize: '0.8125rem',
+              color: 'var(--color-gray-500)',
               overflow: 'hidden',
               textOverflow: 'ellipsis',
               display: '-webkit-box',
@@ -298,14 +367,29 @@ function QuestionCard({ question }: { question: Question }) {
           <div
             style={{
               display: 'flex',
+              alignItems: 'center',
               gap: '0.5rem',
-              marginTop: '0.5rem',
-              fontSize: '0.8125rem',
+              marginTop: '0.625rem',
+              fontSize: '0.75rem',
               color: 'var(--color-gray-500)',
             }}
           >
-            <span>{question.authorName}</span>
-            <span>&middot;</span>
+            <div
+              className="avatar"
+              style={{
+                width: '22px',
+                height: '22px',
+                fontSize: '0.5625rem',
+                background: avatarColor,
+                color: 'white',
+              }}
+            >
+              {getInitials(question.authorName)}
+            </div>
+            <span style={{ fontWeight: 500, color: 'var(--color-gray-700)' }}>
+              {question.authorName}
+            </span>
+            <span style={{ color: 'var(--color-gray-300)' }}>&middot;</span>
             <time>{timeAgo}</time>
           </div>
         </div>

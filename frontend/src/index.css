@@ -3,6 +3,8 @@
  * Copyright © 2026 MindHYVE.ai, Inc. All Rights Reserved.
  */
 
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
 :root {
   --color-primary: #4f46e5;
   --color-primary-hover: #4338ca;
@@ -22,10 +24,14 @@
   --color-gray-700: #374151;
   --color-gray-800: #1f2937;
   --color-gray-900: #111827;
-  --radius: 8px;
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
-  --shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06);
-  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.07), 0 2px 4px rgba(0, 0, 0, 0.06);
+  --radius: 10px;
+  --radius-lg: 14px;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.04);
+  --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.1), 0 4px 10px rgba(0, 0, 0, 0.05);
+  --gradient-primary: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+  --gradient-hero: linear-gradient(135deg, #4f46e5 0%, #6366f1 40%, #8b5cf6 100%);
 }
 
 *,
@@ -45,7 +51,7 @@ html {
 body {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   color: var(--color-gray-900);
-  background-color: var(--color-gray-50);
+  background-color: #f5f6fa;
   line-height: 1.6;
   min-height: 100vh;
 }
@@ -79,8 +85,10 @@ select {
 .container {
   max-width: 1100px;
   margin: 0 auto;
-  padding: 0 1rem;
+  padding: 0 1.25rem;
 }
+
+/* ── Buttons ── */
 
 .btn {
   display: inline-flex;
@@ -89,31 +97,41 @@ select {
   gap: 0.5rem;
   padding: 0.625rem 1.25rem;
   border-radius: var(--radius);
-  font-weight: 500;
+  font-weight: 600;
   font-size: 0.875rem;
   border: 1px solid transparent;
-  transition: all 0.15s ease;
+  transition: all 0.2s ease;
   min-height: 44px;
   min-width: 44px;
+  letter-spacing: -0.01em;
 }
 
 .btn-primary {
-  background: var(--color-primary);
+  background: var(--gradient-primary);
   color: white;
+  box-shadow: 0 2px 8px rgba(79, 70, 229, 0.3);
 }
 
 .btn-primary:hover {
-  background: var(--color-primary-hover);
+  box-shadow: 0 4px 16px rgba(79, 70, 229, 0.4);
+  transform: translateY(-1px);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
 }
 
 .btn-secondary {
   background: white;
   color: var(--color-gray-700);
-  border-color: var(--color-gray-300);
+  border-color: var(--color-gray-200);
+  box-shadow: var(--shadow-sm);
 }
 
 .btn-secondary:hover {
   background: var(--color-gray-50);
+  border-color: var(--color-gray-300);
+  box-shadow: var(--shadow);
 }
 
 .btn-ghost {
@@ -137,7 +155,48 @@ select {
 .btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+  transform: none !important;
 }
+
+/* ── Sort Pill Tabs ── */
+
+.sort-tabs {
+  display: flex;
+  gap: 0.25rem;
+  background: var(--color-gray-100);
+  border-radius: 9999px;
+  padding: 0.25rem;
+}
+
+.sort-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 1rem;
+  border-radius: 9999px;
+  font-weight: 500;
+  font-size: 0.8125rem;
+  border: none;
+  background: transparent;
+  color: var(--color-gray-500);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  min-height: 36px;
+  white-space: nowrap;
+}
+
+.sort-tab:hover {
+  color: var(--color-gray-700);
+}
+
+.sort-tab[aria-pressed='true'] {
+  background: white;
+  color: var(--color-primary);
+  box-shadow: var(--shadow-sm);
+  font-weight: 600;
+}
+
+/* ── Forms ── */
 
 .form-group {
   display: flex;
@@ -148,22 +207,23 @@ select {
 
 .form-label {
   font-size: 0.875rem;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--color-gray-700);
 }
 
 .form-input {
-  padding: 0.625rem 0.75rem;
-  border: 1px solid var(--color-gray-300);
+  padding: 0.75rem 0.875rem;
+  border: 1.5px solid var(--color-gray-200);
   border-radius: var(--radius);
   font-size: 0.9375rem;
-  transition: border-color 0.15s ease;
-  min-height: 44px;
+  transition: all 0.2s ease;
+  min-height: 46px;
+  background: white;
 }
 
 .form-input:focus {
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+  box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.08);
 }
 
 .form-input[aria-invalid='true'] {
@@ -180,15 +240,56 @@ select {
   resize: vertical;
 }
 
+/* ── Cards ── */
+
 .card {
   background: white;
   border: 1px solid var(--color-gray-200);
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
 }
 
 .card-body {
   padding: 1.25rem;
+}
+
+/* ── Badges ── */
+
+.stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.625rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border-radius: 9999px;
+  line-height: 1;
+}
+
+.stat-pill-votes {
+  background: var(--color-gray-100);
+  color: var(--color-gray-600);
+}
+
+.stat-pill-votes.positive {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.stat-pill-answers {
+  background: var(--color-gray-100);
+  color: var(--color-gray-500);
+}
+
+.stat-pill-answers.has-answers {
+  background: var(--color-success-light);
+  color: var(--color-success);
+}
+
+.stat-pill-views {
+  background: var(--color-gray-50);
+  color: var(--color-gray-400);
 }
 
 .badge {
@@ -210,6 +311,69 @@ select {
   color: var(--color-primary);
 }
 
+/* ── Avatar ── */
+
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-weight: 700;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+.avatar-sm {
+  width: 32px;
+  height: 32px;
+  font-size: 0.75rem;
+}
+
+.avatar-md {
+  width: 40px;
+  height: 40px;
+  font-size: 0.875rem;
+}
+
+/* ── Skeleton Loading ── */
+
+.skeleton {
+  background: linear-gradient(90deg, var(--color-gray-100) 25%, var(--color-gray-200) 50%, var(--color-gray-100) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: var(--radius);
+}
+
+.skeleton-card {
+  padding: 1.25rem;
+  border-radius: var(--radius-lg);
+  background: white;
+  border: 1px solid var(--color-gray-200);
+  display: flex;
+  gap: 1rem;
+}
+
+.skeleton-line {
+  height: 14px;
+  border-radius: 6px;
+}
+
+.skeleton-line-lg {
+  height: 20px;
+  border-radius: 6px;
+}
+
+.skeleton-circle {
+  border-radius: 50%;
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ── Utilities ── */
+
 .sr-only {
   position: absolute;
   width: 1px;
@@ -226,7 +390,7 @@ select {
   display: inline-block;
   width: 1.5rem;
   height: 1.5rem;
-  border: 2px solid var(--color-gray-200);
+  border: 2.5px solid var(--color-gray-200);
   border-top-color: var(--color-primary);
   border-radius: 50%;
   animation: spin 0.6s linear infinite;
@@ -256,7 +420,8 @@ select {
 .gap-2 { gap: 0.5rem; }
 .gap-3 { gap: 0.75rem; }
 
-/* Markdown body styles */
+/* ── Markdown body ── */
+
 .markdown-body h1,
 .markdown-body h2,
 .markdown-body h3 {

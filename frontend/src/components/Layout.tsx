@@ -21,15 +21,18 @@ export function Layout() {
       </main>
       <footer
         style={{
-          padding: '1.5rem 0',
-          borderTop: '1px solid var(--color-gray-200)',
+          padding: '2rem 0',
+          background: 'var(--color-gray-800)',
           textAlign: 'center',
           fontSize: '0.8125rem',
-          color: 'var(--color-gray-500)',
+          color: 'var(--color-gray-400)',
         }}
       >
         <div className="container">
-          &copy; {new Date().getFullYear()} MindHYVE.ai &mdash; AskHub Q&A Platform
+          <p>&copy; {new Date().getFullYear()} MindHYVE.ai &mdash; AskHub Q&A Platform</p>
+          <p style={{ marginTop: '0.25rem', fontSize: '0.75rem', color: 'var(--color-gray-500)' }}>
+            Built with NestJS, React, and TypeScript
+          </p>
         </div>
       </footer>
     </div>
