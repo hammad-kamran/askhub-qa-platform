@@ -28,10 +28,19 @@ apiClient.interceptors.request.use((config) => {
   return config;
 });
 
+const AUTH_ENDPOINTS = ['/api/v1/auth/login', '/api/v1/auth/register', '/api/v1/auth/forgot-password', '/api/v1/auth/reset-password'];
+
 apiClient.interceptors.response.use(
   (response) => response,
   async (error) => {
     if (axios.isAxiosError(error) && error.response?.status === 401) {
+      const requestUrl = error.config?.url ?? '';
+      const isAuthEndpoint = AUTH_ENDPOINTS.some((ep) => requestUrl.includes(ep));
+
+      if (isAuthEndpoint) {
+        return Promise.reject(error);
+      }
+
       const { refreshToken, clearAuth } = useAuthStore.getState();
 
       if (refreshToken && error.config && !error.config._retry) {
