@@ -7,13 +7,14 @@
  * +1 (949) 200-8668 | legal@mindhyve.ai
  */
 
-import { Body, Controller, Get, Param, Patch, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Patch, Post, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard.js';
 import { TenantContext } from '../common/decorators/tenant-context.decorator.js';
 import type { TenantUser } from '../common/decorators/tenant-context.decorator.js';
 import { AnswersService } from './answers.service.js';
 import { CreateAnswerDto } from './dto/create-answer.dto.js';
+import { UpdateAnswerDto } from './dto/update-answer.dto.js';
 
 @ApiTags('answers')
 @ApiBearerAuth()
@@ -56,5 +57,26 @@ export class AnswersController {
   ) {
     const answer = await this.answersService.acceptAnswer(ctx.tenantId, id, ctx.userId);
     return { data: answer };
+  }
+
+  @Patch('answers/:id')
+  @ApiOperation({ summary: 'Update an answer (author only)' })
+  async update(
+    @TenantContext() ctx: TenantUser,
+    @Param('id') id: string,
+    @Body() dto: UpdateAnswerDto,
+  ) {
+    const answer = await this.answersService.update(ctx.tenantId, ctx.userId, id, dto);
+    return { data: answer };
+  }
+
+  @Delete('answers/:id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Delete an answer (author only)' })
+  async remove(
+    @TenantContext() ctx: TenantUser,
+    @Param('id') id: string,
+  ) {
+    await this.answersService.delete(ctx.tenantId, ctx.userId, id);
   }
 }

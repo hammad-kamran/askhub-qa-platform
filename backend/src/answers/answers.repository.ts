@@ -11,7 +11,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { eq, and, isNull, desc, sql } from 'drizzle-orm';
 import { DATABASE_CONNECTION } from '../database/database.module.js';
 import type { DatabaseConnection } from '../database/database.module.js';
-import { answers, users } from '../database/schema.js';
+import { answers, questions, users } from '../database/schema.js';
 
 @Injectable()
 export class AnswersRepository {
@@ -115,5 +115,57 @@ export class AnswersRepository {
           eq(answers.id, answerId),
         ),
       );
+  }
+
+  async update(tenantId: string, answerId: string, authorId: string, body: string) {
+    const [updated] = await this.db
+      .update(answers)
+      .set({
+        body,
+        updatedAt: new Date(),
+        updatedBy: authorId,
+      })
+      .where(
+        and(
+          eq(answers.tenantId, tenantId),
+          eq(answers.id, answerId),
+          eq(answers.authorId, authorId),
+          isNull(answers.deletedAt),
+        ),
+      )
+      .returning();
+    return updated ?? null;
+  }
+
+  async softDelete(tenantId: string, answerId: string, authorId: string) {
+    const [deleted] = await this.db
+      .update(answers)
+      .set({ deletedAt: new Date(), updatedAt: new Date(), updatedBy: authorId })
+      .where(
+        and(
+          eq(answers.tenantId, tenantId),
+          eq(answers.id, answerId),
+          eq(answers.authorId, authorId),
+          isNull(answers.deletedAt),
+        ),
+      )
+      .returning();
+
+    if (deleted) {
+      await this.db
+        .update(questions)
+        .set({
+          answerCount: sql`${questions.answerCount} - 1`,
+          updatedAt: new Date(),
+        })
+        .where(
+          and(
+            eq(questions.tenantId, tenantId),
+            eq(questions.id, deleted.questionId),
+          ),
+        );
+    }
+
+    return deleted ?? null;
   }
 }

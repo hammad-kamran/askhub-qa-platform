@@ -11,6 +11,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { QuestionsRepository } from './questions.repository.js';
 import { AuditService } from '../common/services/audit.service.js';
 import { CreateQuestionDto } from './dto/create-question.dto.js';
+import { UpdateQuestionDto } from './dto/update-question.dto.js';
 import { QuestionFiltersDto } from './dto/question-filters.dto.js';
 
 @Injectable()
@@ -52,5 +53,45 @@ export class QuestionsService {
     await this.questionsRepository.incrementViewCount(tenantId, questionId);
 
     return question;
+  }
+
+  async update(tenantId: string, userId: string, questionId: string, dto: UpdateQuestionDto) {
+    const updated = await this.questionsRepository.update(
+      tenantId,
+      questionId,
+      userId,
+      dto.title,
+      dto.body,
+    );
+
+    if (!updated) {
+      throw new NotFoundException('Question not found');
+    }
+
+    await this.auditService.log({
+      tenantId,
+      userId,
+      action: 'update',
+      resourceType: 'question',
+      resourceId: questionId,
+    });
+
+    return updated;
+  }
+
+  async delete(tenantId: string, userId: string, questionId: string) {
+    const deleted = await this.questionsRepository.softDelete(tenantId, questionId, userId);
+
+    if (!deleted) {
+      throw new NotFoundException('Question not found');
+    }
+
+    await this.auditService.log({
+      tenantId,
+      userId,
+      action: 'delete',
+      resourceType: 'question',
+      resourceId: questionId,
+    });
   }
 }

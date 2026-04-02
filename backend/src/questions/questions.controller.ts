@@ -7,13 +7,14 @@
  * +1 (949) 200-8668 | legal@mindhyve.ai
  */
 
-import { Body, Controller, Get, Param, Post, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard.js';
 import { TenantContext } from '../common/decorators/tenant-context.decorator.js';
 import type { TenantUser } from '../common/decorators/tenant-context.decorator.js';
 import { QuestionsService } from './questions.service.js';
 import { CreateQuestionDto } from './dto/create-question.dto.js';
+import { UpdateQuestionDto } from './dto/update-question.dto.js';
 import { QuestionFiltersDto } from './dto/question-filters.dto.js';
 
 @ApiTags('questions')
@@ -54,5 +55,30 @@ export class QuestionsController {
   ) {
     const question = await this.questionsService.findById(ctx.tenantId, id);
     return { data: question };
+  }
+
+  @Patch(':id')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Update a question (author only)' })
+  async update(
+    @TenantContext() ctx: TenantUser,
+    @Param('id') id: string,
+    @Body() dto: UpdateQuestionDto,
+  ) {
+    const question = await this.questionsService.update(ctx.tenantId, ctx.userId, id, dto);
+    return { data: question };
+  }
+
+  @Delete(':id')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Delete a question (author only)' })
+  async remove(
+    @TenantContext() ctx: TenantUser,
+    @Param('id') id: string,
+  ) {
+    await this.questionsService.delete(ctx.tenantId, ctx.userId, id);
   }
 }

@@ -31,3 +31,18 @@ export async function acceptAnswer(answerId: string): Promise<Answer> {
   );
   return res.data.data;
 }
+
+export async function updateAnswer(
+  answerId: string,
+  body: string,
+): Promise<Answer> {
+  const res = await apiClient.patch<ApiEnvelope<Answer>>(
+    `/api/v1/answers/${answerId}`,
+    { body },
+  );
+  return res.data.data;
+}
+
+export async function deleteAnswer(answerId: string): Promise<void> {
+  await apiClient.delete(`/api/v1/answers/${answerId}`);
+}

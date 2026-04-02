@@ -30,3 +30,19 @@ export async function login(email: string, password: string): Promise<AuthRespon
   });
   return res.data.data;
 }
+
+export async function forgotPassword(email: string): Promise<{ message: string; resetToken: string }> {
+  const res = await apiClient.post<ApiEnvelope<{ message: string; resetToken: string }>>(
+    '/api/v1/auth/forgot-password',
+    { email },
+  );
+  return res.data.data;
+}
+
+export async function resetPassword(token: string, newPassword: string): Promise<{ message: string }> {
+  const res = await apiClient.post<ApiEnvelope<{ message: string }>>(
+    '/api/v1/auth/reset-password',
+    { token, newPassword },
+  );
+  return res.data.data;
+}

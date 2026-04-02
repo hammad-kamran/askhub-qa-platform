@@ -189,4 +189,49 @@ export class QuestionsRepository {
         ),
       );
   }
+
+  async update(
+    tenantId: string,
+    questionId: string,
+    authorId: string,
+    title?: string,
+    body?: string,
+  ) {
+    const setFields: Record<string, unknown> = {
+      updatedAt: new Date(),
+      updatedBy: authorId,
+    };
+    if (title !== undefined) setFields.title = title;
+    if (body !== undefined) setFields.body = body;
+
+    const [updated] = await this.db
+      .update(questions)
+      .set(setFields)
+      .where(
+        and(
+          eq(questions.tenantId, tenantId),
+          eq(questions.id, questionId),
+          eq(questions.authorId, authorId),
+          isNull(questions.deletedAt),
+        ),
+      )
+      .returning();
+    return updated ?? null;
+  }
+
+  async softDelete(tenantId: string, questionId: string, authorId: string) {
+    const [deleted] = await this.db
+      .update(questions)
+      .set({ deletedAt: new Date(), updatedAt: new Date(), updatedBy: authorId })
+      .where(
+        and(
+          eq(questions.tenantId, tenantId),
+          eq(questions.id, questionId),
+          eq(questions.authorId, authorId),
+          isNull(questions.deletedAt),
+        ),
+      )
+      .returning();
+    return deleted ?? null;
+  }
 }

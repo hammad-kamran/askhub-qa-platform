@@ -12,6 +12,8 @@ import { Layout } from '../components/Layout';
 import { ProtectedRoute } from '../components/ProtectedRoute';
 import { LoginPage } from '../features/auth/LoginPage';
 import { RegisterPage } from '../features/auth/RegisterPage';
+import { ForgotPasswordPage } from '../features/auth/ForgotPasswordPage';
+import { ResetPasswordPage } from '../features/auth/ResetPasswordPage';
 import { ProfilePage } from '../features/auth/ProfilePage';
 import { QuestionFeedPage } from '../features/questions/QuestionFeedPage';
 import { AskQuestionPage } from '../features/questions/AskQuestionPage';
@@ -40,6 +42,14 @@ export const router = createBrowserRouter([
       {
         path: PATHS.REGISTER,
         element: <RegisterPage />,
+      },
+      {
+        path: PATHS.FORGOT_PASSWORD,
+        element: <ForgotPasswordPage />,
+      },
+      {
+        path: PATHS.RESET_PASSWORD,
+        element: <ResetPasswordPage />,
       },
       {
         path: PATHS.ASK_QUESTION,

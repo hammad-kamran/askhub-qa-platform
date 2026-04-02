@@ -42,3 +42,15 @@ export async function createQuestion(title: string, body: string): Promise<Quest
   });
   return res.data.data;
 }
+
+export async function updateQuestion(
+  id: string,
+  data: { title?: string; body?: string },
+): Promise<Question> {
+  const res = await apiClient.patch<ApiEnvelope<Question>>(`/api/v1/questions/${id}`, data);
+  return res.data.data;
+}
+
+export async function deleteQuestion(id: string): Promise<void> {
+  await apiClient.delete(`/api/v1/questions/${id}`);
+}

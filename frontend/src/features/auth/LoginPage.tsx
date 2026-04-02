@@ -101,6 +101,14 @@ export function LoginPage() {
                   {errors.password.message}
                 </span>
               )}
+              <div style={{ textAlign: 'right', marginTop: '0.25rem' }}>
+                <Link
+                  to={PATHS.FORGOT_PASSWORD}
+                  style={{ fontSize: '0.8125rem', color: 'var(--color-primary)' }}
+                >
+                  Forgot password?
+                </Link>
+              </div>
             </div>
 
             {mutation.isError && (

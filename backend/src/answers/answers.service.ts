@@ -12,6 +12,7 @@ import { AnswersRepository } from './answers.repository.js';
 import { QuestionsRepository } from '../questions/questions.repository.js';
 import { AuditService } from '../common/services/audit.service.js';
 import { CreateAnswerDto } from './dto/create-answer.dto.js';
+import { UpdateAnswerDto } from './dto/update-answer.dto.js';
 
 @Injectable()
 export class AnswersService {
@@ -75,5 +76,43 @@ export class AnswersService {
     });
 
     return accepted;
+  }
+
+  async update(tenantId: string, userId: string, answerId: string, dto: UpdateAnswerDto) {
+    if (!dto.body) {
+      throw new NotFoundException('Answer not found');
+    }
+
+    const updated = await this.answersRepository.update(tenantId, answerId, userId, dto.body);
+
+    if (!updated) {
+      throw new NotFoundException('Answer not found');
+    }
+
+    await this.auditService.log({
+      tenantId,
+      userId,
+      action: 'update',
+      resourceType: 'answer',
+      resourceId: answerId,
+    });
+
+    return updated;
+  }
+
+  async delete(tenantId: string, userId: string, answerId: string) {
+    const deleted = await this.answersRepository.softDelete(tenantId, answerId, userId);
+
+    if (!deleted) {
+      throw new NotFoundException('Answer not found');
+    }
+
+    await this.auditService.log({
+      tenantId,
+      userId,
+      action: 'delete',
+      resourceType: 'answer',
+      resourceId: answerId,
+    });
   }
 }

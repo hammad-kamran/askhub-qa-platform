@@ -96,6 +96,21 @@ export async function initializeDatabase(dataDir: string): Promise<void> {
   await db.execute(sql`CREATE UNIQUE INDEX IF NOT EXISTS idx_votes_unique ON votes(tenant_id, user_id, target_type, target_id)`);
 
   await db.execute(sql`
+    CREATE TABLE IF NOT EXISTS password_reset_tokens (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      tenant_id UUID NOT NULL,
+      user_id UUID NOT NULL REFERENCES users(id),
+      token VARCHAR(255) NOT NULL,
+      expires_at TIMESTAMPTZ NOT NULL,
+      used_at TIMESTAMPTZ,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `);
+
+  await db.execute(sql`CREATE INDEX IF NOT EXISTS idx_prt_token ON password_reset_tokens(token)`);
+  await db.execute(sql`CREATE INDEX IF NOT EXISTS idx_prt_tenant ON password_reset_tokens(tenant_id)`);
+
+  await db.execute(sql`
     CREATE TABLE IF NOT EXISTS audit_logs (
       id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
       tenant_id UUID NOT NULL,

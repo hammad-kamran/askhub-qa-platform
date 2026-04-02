@@ -16,15 +16,18 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import type { SignOptions } from 'jsonwebtoken';
+import * as crypto from 'crypto';
 import * as bcrypt from 'bcrypt';
-import { eq, and, isNull } from 'drizzle-orm';
+import { eq, and, isNull, gt } from 'drizzle-orm';
 import { DATABASE_CONNECTION } from '../database/database.module.js';
 import type { DatabaseConnection } from '../database/database.module.js';
-import { users } from '../database/schema.js';
+import { users, passwordResetTokens } from '../database/schema.js';
 import { AuditService } from '../common/services/audit.service.js';
 import { CompliantLogger } from '../common/services/compliant-logger.service.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { LoginDto } from './dto/login.dto.js';
+import { ForgotPasswordDto } from './dto/forgot-password.dto.js';
+import { ResetPasswordDto } from './dto/reset-password.dto.js';
 
 export interface TokenPair {
   accessToken: string;
@@ -174,6 +177,90 @@ export class AuthService {
     } catch {
       throw new UnauthorizedException('Invalid or expired refresh token');
     }
+  }
+
+  async forgotPassword(dto: ForgotPasswordDto): Promise<{ message: string; resetToken: string }> {
+    const tenantId = this.defaultTenantId;
+
+    const [user] = await this.db
+      .select({ id: users.id })
+      .from(users)
+      .where(
+        and(
+          eq(users.tenantId, tenantId),
+          eq(users.email, dto.email),
+          isNull(users.deletedAt),
+        ),
+      )
+      .limit(1);
+
+    if (!user) {
+      return { message: 'If the email exists, a reset link has been sent.', resetToken: '' };
+    }
+
+    const token = crypto.randomBytes(32).toString('hex');
+    const expiresAt = new Date(Date.now() + 60 * 60 * 1000);
+
+    await this.db.insert(passwordResetTokens).values({
+      tenantId,
+      userId: user.id,
+      token,
+      expiresAt,
+    });
+
+    await this.auditService.log({
+      tenantId,
+      userId: user.id,
+      action: 'forgot_password',
+      resourceType: 'user',
+      resourceId: user.id,
+    });
+
+    this.logger.log(`Password reset requested for user: ${user.id}`, 'AuthService');
+
+    return { message: 'If the email exists, a reset link has been sent.', resetToken: token };
+  }
+
+  async resetPassword(dto: ResetPasswordDto): Promise<{ message: string }> {
+    const [resetRecord] = await this.db
+      .select()
+      .from(passwordResetTokens)
+      .where(
+        and(
+          eq(passwordResetTokens.token, dto.token),
+          isNull(passwordResetTokens.usedAt),
+          gt(passwordResetTokens.expiresAt, new Date()),
+        ),
+      )
+      .limit(1);
+
+    if (!resetRecord) {
+      throw new BadRequestException('Invalid or expired reset token');
+    }
+
+    const passwordHash = await bcrypt.hash(dto.newPassword, 12);
+
+    await this.db
+      .update(users)
+      .set({ passwordHash, updatedAt: new Date() })
+      .where(eq(users.id, resetRecord.userId));
+
+    await this.db
+      .update(passwordResetTokens)
+      .set({ usedAt: new Date() })
+      .where(eq(passwordResetTokens.id, resetRecord.id));
+
+    await this.auditService.log({
+      tenantId: resetRecord.tenantId,
+      userId: resetRecord.userId,
+      action: 'reset_password',
+      resourceType: 'user',
+      resourceId: resetRecord.userId,
+    });
+
+    this.logger.log(`Password reset completed for user: ${resetRecord.userId}`, 'AuthService');
+
+    return { message: 'Password has been reset successfully.' };
   }
 
   private async generateTokens(
